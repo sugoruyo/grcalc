@@ -1,0 +1,588 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f4f5f7;
+  color: #1a1a2e;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+
+header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+header h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+header .subtitle {
+  margin-top: 0.4rem;
+  color: #666;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+/* ── Layout ──────────────────────────────────────────────────── */
+
+main {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+#income-tax          { grid-column: 1 / 4; grid-row: 1; }
+#downpayment-savings { grid-column: 4 / 7; grid-row: 1; align-self: stretch; display: flex; flex-direction: column; }
+#downpayment-savings .results-box { margin-top: auto; }
+#mortgage            { grid-column: 1 / 7; grid-row: 2; }
+#overpayment         { grid-column: 1 / 5; grid-row: 3; align-self: stretch; }
+#emergency-fund      { grid-column: 5 / 7; grid-row: 3; align-self: stretch; }
+
+/* ── Section cards ───────────────────────────────────────────── */
+
+section {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 1.75rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+}
+
+section h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid #e8ecf0;
+}
+
+/* ── Section header with enable toggle ───────────────────────── */
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid #e8ecf0;
+}
+
+.section-header h2 {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #888;
+  cursor: pointer;
+  user-select: none;
+}
+
+.section-toggle input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: #4a7fcb;
+  cursor: pointer;
+}
+
+section.section-disabled > *:not(.section-header) {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* ── Form fields ─────────────────────────────────────────────── */
+
+.field {
+  margin-bottom: 1rem;
+}
+
+.field label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #444;
+  margin-bottom: 0.35rem;
+}
+
+.field input[type="number"],
+.field select {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #d0d5dd;
+  border-radius: 7px;
+  font-size: 0.95rem;
+  color: #1a1a2e;
+  background: #fafafa;
+  transition: border-color 0.15s;
+  appearance: none;
+}
+
+.field input[type="number"]:focus,
+.field select:focus {
+  outline: none;
+  border-color: #4a7fcb;
+  background: #fff;
+}
+
+/* ── Two-column field ────────────────────────────────────────── */
+
+.field.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.field-hint {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: #888;
+  margin-top: 0.1rem;
+}
+
+.field-checkbox {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 1.6rem;
+}
+
+.field-checkbox label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #444;
+  cursor: pointer;
+}
+
+.field-checkbox input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #4a7fcb;
+  margin-bottom: 0.25rem;
+}
+
+/* ── Sliders ─────────────────────────────────────────────────── */
+
+.slider-field input[type="range"] {
+  width: 100%;
+  margin-top: 0.4rem;
+  accent-color: #4a7fcb;
+  cursor: pointer;
+}
+
+.slider-field label strong {
+  color: #4a7fcb;
+}
+
+/* ── Results box ─────────────────────────────────────────────── */
+
+.results-box {
+  margin-top: 1.25rem;
+  background: #f0f4fb;
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* ── Copy CSV button ─────────────────────────────────────────── */
+
+.copy-csv-btn {
+  align-self: flex-end;
+  padding: 0.13rem 0.5rem;
+  border: 1px solid #c8d4e8;
+  border-radius: 5px;
+  background: transparent;
+  color: #8aacda;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+  margin-bottom: 0.1rem;
+}
+
+.copy-csv-btn:hover {
+  background: #e8ecf5;
+  border-color: #4a7fcb;
+  color: #2a5eb8;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.result-row.total {
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #d0daea;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.result-value {
+  font-variant-numeric: tabular-nums;
+  color: #1a1a2e;
+}
+
+.result-row.total .result-value {
+  color: #2a5eb8;
+}
+
+/* ── Mortgage rate mode toggle ───────────────────────────────── */
+
+.rate-mode-toggle {
+  display: flex;
+  gap: 0;
+  margin-bottom: 1rem;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #666;
+  background: #fafafa;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.mode-btn + .mode-btn {
+  border-left: 1px solid #d0d5dd;
+}
+
+.mode-btn.active {
+  background: #4a7fcb;
+  color: #fff;
+}
+
+/* ── Rate groups ─────────────────────────────────────────────── */
+
+.rate-group {
+  margin-bottom: 0.75rem;
+}
+
+.rate-group-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #888;
+  margin-bottom: 0.5rem;
+}
+
+/* ── LRU history chips ───────────────────────────────────────── */
+
+.lru-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+  min-height: 0;
+}
+
+/* ── Preset pills (single-line horizontal scroll) ────────────── */
+
+.preset-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  margin-bottom: 0.1rem;
+  padding-bottom: 3px;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #d0d5dd transparent;
+}
+
+.preset-pills:empty {
+  display: none;
+}
+
+.lru-chip {
+  padding: 0.18rem 0.55rem;
+  border: 1px solid #d0d5dd;
+  border-radius: 999px;
+  background: #f4f5f7;
+  font-size: 0.76rem;
+  color: #555;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  font-variant-numeric: tabular-nums;
+}
+
+.lru-chip:hover {
+  background: #e8ecf5;
+  border-color: #4a7fcb;
+  color: #2a5eb8;
+}
+
+/* ── Mortgage layout ─────────────────────────────────────────── */
+
+.mortgage-basics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1.5rem;
+  align-items: start;
+}
+
+.rate-groups-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.mortgage-lower {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+  align-items: start;
+}
+
+.mortgage-lower > .chart-wrap {
+  align-self: stretch;
+  height: unset;
+  min-height: 280px;
+}
+
+.mortgage-lower > .results-box {
+  margin-top: 0;
+}
+
+/* ── Overpayment layout ───────────────────────────────────── */
+
+.op-upper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+  align-items: start;
+}
+
+.op-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.op-chart {
+  margin-top: 1.25rem;
+  height: 320px;
+  flex: 1;
+  min-height: 240px;
+}
+
+#overpayment {
+  display: flex;
+  flex-direction: column;
+}
+
+#overpayment .op-chart {
+  height: unset;
+}
+
+.chart-wrap {
+  position: relative;
+  height: 300px;
+  background: #f8f9fc;
+  border-radius: 8px;
+  padding: 0.75rem 1rem 0.5rem;
+}
+
+/* ── Comparison result rows ──────────────────────────────────── */
+
+.result-row.comparison {
+  font-size: 0.82rem;
+  color: #888;
+}
+
+.result-row.comparison .result-value {
+  color: #888;
+}
+
+/* ── Prominent result value ──────────────────────────────────── */
+
+.result-prominent {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* ── Pay period row ──────────────────────────────────────────── */
+
+.pp-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.82rem;
+  color: #666;
+}
+
+.pp-row select {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  background: #fafafa;
+  color: #1a1a2e;
+  cursor: pointer;
+}
+
+.pp-row select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pp-row label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+
+/* ── Sync badge ──────────────────────────────────────────────── */
+
+.sync-badge {
+  display: inline-block;
+  font-size: 0.67rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: #e8ecf5;
+  color: #4a7fcb;
+  vertical-align: middle;
+  margin-left: 0.3rem;
+}
+
+.sync-badge.manual {
+  background: #f0f0f0;
+  color: #aaa;
+}
+
+/* ── Synced info block (overpayment) ─────────────────────────── */
+
+.synced-info {
+  background: #f0f4fb;
+  border-radius: 7px;
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.synced-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.synced-row span:last-child {
+  font-weight: 500;
+  color: #1a1a2e;
+  text-align: right;
+}
+
+/* ── Summary layout ──────────────────────────────────────── */
+
+
+/* ── Pin scenario row ────────────────────────────────────── */
+
+.pin-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+  align-items: center;
+}
+
+.pin-row input[type="text"] {
+  flex: 1;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  background: #fafafa;
+  color: #1a1a2e;
+}
+
+.pin-row input[type="text"]:focus {
+  outline: none;
+  border-color: #4a7fcb;
+  background: #fff;
+}
+
+.pin-row button {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid #4a7fcb;
+  border-radius: 6px;
+  background: #4a7fcb;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.pin-row button:hover {
+  background: #2a5eb8;
+}
+
+/* ── Pinned scenario chips ───────────────────────────────── */
+
+.lru-chip.pinned {
+  background: #e8ecf5;
+  border-color: #4a7fcb;
+  color: #2a5eb8;
+  font-weight: 500;
+}
+
+.lru-chip.pinned:hover {
+  background: #d4dff5;
+}
+
+.pin-del {
+  margin-left: 0.3rem;
+  opacity: 0.45;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.pin-del:hover {
+  opacity: 1;
+}

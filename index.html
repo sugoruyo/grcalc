@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GR Income &amp; Mortgage Calculator</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body>
+
+  <header>
+    <h1>GR Income &amp; Mortgage Calculator</h1>
+    <p class="subtitle">Greek income tax · Mortgage costs · Emergency fund</p>
+  </header>
+
+  <main>
+
+    <!-- ── Section 1: Income & Tax ─────────────────────────────── -->
+    <section id="income-tax">
+      <h2>Income &amp; Tax</h2>
+      <div class="pin-row">
+        <input type="text" id="it-pin-name" placeholder="Name this scenario…" />
+        <button type="button" id="it-pin-btn">Pin</button>
+      </div>
+      <div class="preset-pills" id="it-presets"></div>
+
+      <div class="field two-col">
+        <div>
+          <label for="employment-type">Employment type</label>
+          <select id="employment-type">
+            <option value="employee">Employee (μισθωτός)</option>
+            <option value="self-employed">Self-employed (ελεύθερος επαγγελματίας)</option>
+          </select>
+        </div>
+        <div>
+          <label for="annual-salaries">Annual salaries</label>
+          <select id="annual-salaries">
+            <option value="14">14 (standard)</option>
+            <option value="12">12</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field two-col">
+        <div>
+          <label for="gross-annual">Gross annual (€)</label>
+          <input type="number" id="gross-annual" min="0" step="1000" placeholder="0" />
+        </div>
+        <div>
+          <label for="gross-monthly">Gross monthly (€)</label>
+          <input type="number" id="gross-monthly" min="0" step="100" placeholder="0" />
+        </div>
+      </div>
+
+      <div class="field" id="efka-manual-field" style="display:none">
+        <label for="efka-annual">Annual ΕΦΚΑ contributions (€)
+          <span class="field-hint">Self-employed — enter your actual annual amount</span>
+        </label>
+        <input type="number" id="efka-annual" min="0" step="100" placeholder="0" />
+      </div>
+
+      <div class="field two-col">
+        <div>
+          <label for="dependent-children">Dependent children</label>
+          <select id="dependent-children">
+            <option value="0">None</option>
+            <option value="1">1 child</option>
+            <option value="2">2 children</option>
+            <option value="3">3 children</option>
+            <option value="4">4 children</option>
+            <option value="5">5 children</option>
+            <option value="6">6 or more children</option>
+          </select>
+        </div>
+        <div class="field-checkbox">
+          <label>
+            <input type="checkbox" id="tax-residence-transfer" />
+            Tax residence transfer
+            <span class="field-hint">50% income tax exemption (Art. 5A)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="results-box" id="tax-results">
+        <button class="copy-csv-btn" id="it-csv-btn">Copy CSV</button>
+        <div class="result-row">
+          <span>ΕΦΚΑ contributions</span>
+          <span class="result-value" id="res-efka">—</span>
+        </div>
+        <div class="result-row">
+          <span>Taxable income</span>
+          <span class="result-value" id="res-taxable">—</span>
+        </div>
+        <div class="result-row">
+          <span>Income tax (before reduction)</span>
+          <span class="result-value" id="res-raw-tax">—</span>
+        </div>
+        <div class="result-row">
+          <span>Tax reduction (μείωση φόρου)</span>
+          <span class="result-value" id="res-reduction">—</span>
+        </div>
+        <div class="result-row">
+          <span>Income tax (final)</span>
+          <span class="result-value" id="res-income-tax">—</span>
+        </div>
+        <div class="result-row">
+          <span>Effective tax rate</span>
+          <span class="result-value" id="res-effective-rate">—</span>
+        </div>
+        <div class="result-row total">
+          <span>Net annual income</span>
+          <span class="result-value" id="res-net-annual">—</span>
+        </div>
+        <div class="result-row total">
+          <span>Net monthly income</span>
+          <span class="result-value" id="res-net-monthly">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Section 2: Mortgage ──────────────────────────────────── -->
+    <section id="mortgage">
+      <div class="section-header">
+        <h2>Mortgage</h2>
+        <label class="section-toggle"><input type="checkbox" id="mort-enabled" checked /> Active</label>
+      </div>
+      <div class="pp-row" id="mort-pp-row" style="display:none">
+        <label><input type="checkbox" id="mort-only12" /> Ignore 13th and 14th salary</label>
+      </div>
+
+      <!-- Loan basics row -->
+      <div class="mortgage-basics">
+        <div>
+          <div class="field">
+            <label for="property-price">Property price (€)</label>
+            <input type="number" id="property-price" min="0" step="1000" placeholder="0" />
+          </div>
+          <div class="field slider-field">
+            <label for="loan-term">Loan term: <strong id="loan-term-display">25 years</strong></label>
+            <input type="range" id="loan-term" min="5" max="40" step="1" value="25" />
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label for="down-payment">Down payment (€)</label>
+            <input type="number" id="down-payment" min="0" step="1000" placeholder="0" />
+          </div>
+          <div class="field slider-field">
+            <label for="down-payment-pct">Down payment: <strong id="down-pct-display">0%</strong></label>
+            <input type="range" id="down-payment-pct" min="0" max="100" step="1" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Loan presets -->
+      <div class="pin-row">
+        <input type="text" id="loan-pin-name" placeholder="Name this loan scenario…" />
+        <button type="button" id="loan-pin-btn">Pin</button>
+      </div>
+      <div class="preset-pills" id="loan-presets"></div>
+
+      <!-- Rate groups: always side by side -->
+      <div class="rate-groups-grid">
+        <div class="rate-group">
+          <div class="rate-group-label">Fixed period</div>
+          <div class="field two-col">
+            <div>
+              <label for="fix-rate">Fixed rate (%)</label>
+              <input type="number" id="fix-rate" min="0.01" max="20" step="0.01" placeholder="e.g. 3.50" />
+            </div>
+            <div>
+              <label for="fix-years">Duration</label>
+              <select id="fix-years"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="rate-group">
+          <div class="rate-group-label">Variable rate</div>
+          <div class="field two-col">
+            <div>
+              <label for="var-min">Min rate (%)</label>
+              <input type="number" id="var-min" min="0.01" max="20" step="0.01" placeholder="e.g. 3.00" />
+            </div>
+            <div>
+              <label for="var-max">Max rate (%)</label>
+              <input type="number" id="var-max" min="0.01" max="20" step="0.01" placeholder="e.g. 5.00" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Named rate scenarios -->
+      <div class="pin-row">
+        <input type="text" id="pin-scenario-name" placeholder="Name this rate scenario…" />
+        <button type="button" id="pin-scenario-btn">Pin</button>
+      </div>
+      <div class="preset-pills" id="pinned-scenarios"></div>
+
+      <!-- Results + Chart -->
+      <div class="mortgage-lower">
+        <div class="results-box" id="mortgage-results">
+          <button class="copy-csv-btn" id="mort-csv-btn">Copy CSV</button>
+          <div class="result-row">
+            <span>Loan amount</span>
+            <span class="result-value" id="res-loan-amount">—</span>
+          </div>
+          <div class="result-row" id="res-row-fixed-pmt" style="display:none">
+            <span id="res-fixed-pmt-label">Monthly (fixed period)</span>
+            <span class="result-value" id="res-fixed-pmt">—</span>
+          </div>
+          <div class="result-row">
+            <span id="res-var-pmt-label">Monthly payment</span>
+            <span class="result-value" id="res-monthly-payment">—</span>
+          </div>
+          <div class="result-row total">
+            <span>Total interest</span>
+            <span class="result-value" id="res-total-interest">—</span>
+          </div>
+          <div class="result-row comparison" id="res-row-var-interest" style="display:none">
+            <span>Total interest (variable only)</span>
+            <span class="result-value" id="res-var-interest">—</span>
+          </div>
+          <div class="result-row comparison" id="res-row-interest-diff" style="display:none">
+            <span>Fix vs variable (avg)</span>
+            <span class="result-value" id="res-interest-diff">—</span>
+          </div>
+          <div class="result-row total">
+            <span>Total cost</span>
+            <span class="result-value" id="res-total-cost">—</span>
+          </div>
+          <div class="result-row" id="res-row-mort-left-fix" style="display:none">
+            <span id="res-mort-left-fix-label">Left per period (fixed pmt)</span>
+            <span class="result-value" id="res-mort-left-fix">—</span>
+          </div>
+          <div class="result-row total">
+            <span id="res-mort-left-label">Left per period</span>
+            <span class="result-value" id="res-mort-left">—</span>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="mortgage-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Section 3: Saving for Down Payment ───────────────────── -->
+    <section id="downpayment-savings">
+      <div class="section-header">
+        <h2>Saving for Down Payment</h2>
+        <label class="section-toggle"><input type="checkbox" id="dp-enabled" checked /> Active</label>
+      </div>
+      <div class="pin-row">
+        <input type="text" id="dp-pin-name" placeholder="Name this scenario…" />
+        <button type="button" id="dp-pin-btn">Pin</button>
+      </div>
+      <div class="preset-pills" id="dp-presets"></div>
+      <div class="pp-row" id="dp-pp-row" style="display:none">
+        <label><input type="checkbox" id="dp-only12" /> Ignore 13th and 14th salary</label>
+      </div>
+
+      <div class="field two-col">
+        <div>
+          <label for="dp-saved">Already saved (€)</label>
+          <input type="number" id="dp-saved" min="0" step="1000" placeholder="0" />
+        </div>
+        <div>
+          <label for="dp-target">Target down payment (€)</label>
+          <input type="number" id="dp-target" min="0" step="1000" placeholder="0" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="dp-monthly">Monthly savings (€) <span class="sync-badge" id="dp-sync-badge">auto</span></label>
+        <input type="number" id="dp-monthly" min="0" step="100" placeholder="0" />
+      </div>
+
+      <div class="field slider-field">
+        <label for="dp-pct">% of take-home pay: <strong id="dp-pct-display">20%</strong></label>
+        <input type="range" id="dp-pct" min="0" max="80" step="1" value="20" />
+      </div>
+
+      <div class="results-box">
+        <button class="copy-csv-btn" id="dp-csv-btn">Copy CSV</button>
+        <div class="result-row">
+          <span>Target down payment</span>
+          <span class="result-value" id="dp-res-target">—</span>
+        </div>
+        <div class="result-row">
+          <span>Already saved</span>
+          <span class="result-value" id="dp-res-saved">—</span>
+        </div>
+        <div class="result-row">
+          <span>Still needed</span>
+          <span class="result-value" id="dp-res-needed">—</span>
+        </div>
+        <div class="result-row">
+          <span>Monthly savings</span>
+          <span class="result-value" id="dp-res-monthly">—</span>
+        </div>
+        <div class="result-row">
+          <span>Months to target</span>
+          <span class="result-value" id="dp-res-months">—</span>
+        </div>
+        <div class="result-row total">
+          <span>Target reached</span>
+          <span class="result-value result-prominent" id="dp-res-date">—</span>
+        </div>
+        <div class="result-row total">
+          <span id="dp-res-left-label">Left per pay period</span>
+          <span class="result-value" id="dp-res-left">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Section 4: Mortgage Overpayment ───────────────────────── -->
+    <section id="overpayment">
+      <div class="section-header">
+        <h2>Mortgage Overpayment</h2>
+        <label class="section-toggle"><input type="checkbox" id="op-enabled" checked /> Active</label>
+      </div>
+      <div class="pin-row">
+        <input type="text" id="op-pin-name" placeholder="Name this scenario…" />
+        <button type="button" id="op-pin-btn">Pin</button>
+      </div>
+      <div class="preset-pills" id="op-presets"></div>
+
+      <div class="pp-row" id="op-pp-row" style="display:none">
+        <label><input type="checkbox" id="op-only12" /> Ignore 13th and 14th salary</label>
+      </div>
+
+      <div class="synced-info">
+        <div class="synced-row">
+          <span>Loan amount</span><span id="op-loan-display">—</span>
+        </div>
+        <div class="synced-row">
+          <span>Rate scenario</span><span id="op-rate-display">—</span>
+        </div>
+      </div>
+
+      <div class="op-upper">
+        <div class="op-left">
+          <div class="rate-group">
+            <div class="rate-group-label">Annual lump sum</div>
+            <div class="field">
+              <label for="op-annual-lump">Amount per year (€) <span class="sync-badge manual" id="op-sync-badge">manual</span></label>
+              <input type="number" id="op-annual-lump" min="0" step="1000" placeholder="0" />
+            </div>
+            <div class="field slider-field">
+              <label for="op-annual-pct">% of take-home pay: <strong id="op-annual-pct-display">0%</strong></label>
+              <input type="range" id="op-annual-pct" min="0" max="50" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="rate-group">
+            <div class="rate-group-label">Increased monthly payments</div>
+            <div class="field two-col">
+              <div>
+                <label for="op-increase-pct">Increase (0–50%)</label>
+                <input type="number" id="op-increase-pct" min="0" max="50" step="1" placeholder="0" value="0" />
+              </div>
+              <div>
+                <label for="op-increase-months">Months per year</label>
+                <select id="op-increase-months">
+                  <option value="0">None</option>
+                  <option value="1">1 month</option>
+                  <option value="2">2 months</option>
+                  <option value="3">3 months</option>
+                  <option value="4">4 months</option>
+                  <option value="5">5 months</option>
+                  <option value="6">6 months</option>
+                  <option value="7">7 months</option>
+                  <option value="8">8 months</option>
+                  <option value="9">9 months</option>
+                  <option value="10">10 months</option>
+                  <option value="11">11 months</option>
+                  <option value="12">12 months</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-box">
+          <button class="copy-csv-btn" id="op-csv-btn">Copy CSV</button>
+          <div class="result-row">
+            <span>Original term</span>
+            <span class="result-value" id="op-res-orig-term">—</span>
+          </div>
+          <div class="result-row">
+            <span>New effective term</span>
+            <span class="result-value" id="op-res-new-term">—</span>
+          </div>
+          <div class="result-row total">
+            <span>Time saved</span>
+            <span class="result-value" id="op-res-time-saved">—</span>
+          </div>
+          <div class="result-row">
+            <span>Interest (no overpayment)</span>
+            <span class="result-value" id="op-res-int-orig">—</span>
+          </div>
+          <div class="result-row">
+            <span>Interest (with overpayment)</span>
+            <span class="result-value" id="op-res-int-with">—</span>
+          </div>
+          <div class="result-row total">
+            <span>Net interest saved</span>
+            <span class="result-value" id="op-res-net-saved">—</span>
+          </div>
+          <div class="result-row">
+            <span id="op-res-op-pp-label">Overpayment per period</span>
+            <span class="result-value" id="op-res-op-pp">—</span>
+          </div>
+          <div class="result-row comparison">
+            <span id="op-res-left-std-label">Left per period (std pmt)</span>
+            <span class="result-value" id="op-res-left-std">—</span>
+          </div>
+          <div class="result-row total">
+            <span id="op-res-left-op-label">Left per period (with overpayment)</span>
+            <span class="result-value result-prominent" id="op-res-left-op">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-wrap op-chart">
+        <canvas id="overpayment-chart"></canvas>
+      </div>
+    </section>
+
+    <!-- ── Section 5: Emergency Fund ─────────────────────────────── -->
+    <section id="emergency-fund">
+      <div class="section-header">
+        <h2>Emergency Fund</h2>
+        <label class="section-toggle"><input type="checkbox" id="ef-enabled" checked /> Active</label>
+      </div>
+      <div class="pin-row">
+        <input type="text" id="ef-pin-name" placeholder="Name this scenario…" />
+        <button type="button" id="ef-pin-btn">Pin</button>
+      </div>
+      <div class="preset-pills" id="ef-presets"></div>
+      <div class="pp-row" id="ef-pp-row" style="display:none">
+        <label><input type="checkbox" id="ef-only12" /> Ignore 13th and 14th salary</label>
+      </div>
+
+      <div class="field">
+        <label for="ef-mortgage-pmt">Mortgage payment (€) <span class="sync-badge">synced</span></label>
+        <input type="number" id="ef-mortgage-pmt" min="0" step="100" placeholder="0" />
+      </div>
+
+      <div class="field">
+        <label for="ef-overpayment">Overpayment (€/month avg) <span class="sync-badge">synced</span></label>
+        <input type="number" id="ef-overpayment" min="0" step="100" placeholder="0" />
+      </div>
+
+      <div class="field">
+        <label for="ef-other">Other monthly expenses (€)</label>
+        <input type="number" id="ef-other" min="0" step="100" placeholder="0" />
+      </div>
+
+      <div class="field slider-field">
+        <label for="ef-months">Months coverage: <strong id="ef-months-display">6 months</strong></label>
+        <input type="range" id="ef-months" min="1" max="24" step="1" value="6" />
+      </div>
+
+      <div class="field">
+        <label for="ef-current-savings">Current emergency savings (€)</label>
+        <input type="number" id="ef-current-savings" min="0" step="1000" placeholder="0" />
+      </div>
+
+      <div class="field">
+        <label for="ef-monthly-savings">Monthly savings toward fund (€) <span class="sync-badge" id="ef-sync-badge">auto</span></label>
+        <input type="number" id="ef-monthly-savings" min="0" step="100" placeholder="0" />
+      </div>
+
+      <div class="field slider-field">
+        <label for="ef-pct">% of take-home pay: <strong id="ef-pct-display">0%</strong></label>
+        <input type="range" id="ef-pct" min="0" max="80" step="1" value="0" />
+      </div>
+
+      <div class="results-box">
+        <button class="copy-csv-btn" id="ef-csv-btn">Copy CSV</button>
+        <div class="result-row">
+          <span>Monthly housing cost</span>
+          <span class="result-value" id="ef-res-housing">—</span>
+        </div>
+        <div class="result-row">
+          <span>Total monthly</span>
+          <span class="result-value" id="ef-res-total">—</span>
+        </div>
+        <div class="result-row total">
+          <span>Target fund</span>
+          <span class="result-value" id="ef-res-target">—</span>
+        </div>
+        <div class="result-row">
+          <span>Current savings</span>
+          <span class="result-value" id="ef-res-current">—</span>
+        </div>
+        <div class="result-row">
+          <span>Gap</span>
+          <span class="result-value" id="ef-res-gap">—</span>
+        </div>
+        <div class="result-row">
+          <span>Months to target</span>
+          <span class="result-value" id="ef-res-months">—</span>
+        </div>
+        <div class="result-row total">
+          <span>Target reached</span>
+          <span class="result-value" id="ef-res-date">—</span>
+        </div>
+        <div class="result-row total">
+          <span id="ef-res-left-label">Take-home left per period</span>
+          <span class="result-value result-prominent" id="ef-res-left">—</span>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
